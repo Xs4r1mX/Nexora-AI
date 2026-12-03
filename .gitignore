@@ -1,0 +1,8 @@
+/.env
+/venv
+/db.sqlite3
+/media
+/static
+
+migrations/
+__pycache__/
