@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework',
     'apps.iam',
+    'apps.notifications',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -107,7 +108,7 @@ AUTH_USER_MODEL = "iam.User"
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": 'acommon.validators.password.PasswordValidator',
+        "NAME": "common.validators.password.PasswordValidator",
     },
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -154,7 +155,10 @@ USE_TZ = True
 
 # Email configuration
 
-EMAIL_BACKEND = os.getenv("EMAIL_BACKEND")
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
 
 EMAIL_HOST = os.getenv("EMAIL_HOST")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT") or "587")
@@ -169,6 +173,7 @@ EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 SERVER_EMAIL = os.getenv("SERVER_EMAIL")
 
+PLATFORM_NAME = os.getenv("PLATFORM_NAME", "Nexora AI")
 PLATFORM_LOGO_URL = os.getenv("PLATFORM_LOGO_URL", "")
 
 EMAIL_VERIFICATION_EXPIRY_HOURS = int(os.getenv("EMAIL_VERIFICATION_EXPIRY_HOURS", 24))

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f9fafb;font-family:Arial,sans-serif;color:#111827;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px;">
+    {% include "emails/partials/header.html" %}
+    <h1 style="margin:0 0 16px;font-size:22px;">New sign-in</h1>
+    <p style="margin:0 0 16px;line-height:1.5;">Hi {{ first_name }},</p>
+    <p style="margin:0 0 16px;line-height:1.5;">
+      Your {{ platform_name }} account was just signed in to.
+    </p>
+    <p style="margin:0 0 8px;line-height:1.5;"><strong>Time:</strong> {{ login_time }}</p>
+    <p style="margin:0;line-height:1.5;"><strong>IP address:</strong> {{ ip_address|default:"Unknown" }}</p>
+    <p style="margin:24px 0 0;font-size:13px;line-height:1.5;color:#4b5563;">
+      If this was not you, reset your password from {{ frontend_url }}.
+    </p>
+    {% include "emails/partials/footer.html" %}
+  </div>
+</body>
+</html>

@@ -6,7 +6,8 @@ from django.utils import timezone
 
 
 from .verification_service import VerificationService
-# from apps.notification.services import EmailService
+from common.constants import EmailTopic
+from apps.notifications.services import EmailService
 
 from common.exceptions import (
     IncorrectPasswordException,
@@ -93,14 +94,18 @@ class AuthService:
 
         login_time = login_time or timezone.now()
 
-        # EmailService.send_email(
-        #     subject="New sign-in to your account",
-        #     recipient=user.email,
-        #     html_template=("emails/auth/login.html"),
-        #     text_template=("emails/auth/login.txt"),
-        #     context={
-        #         "first_name": user.first_name,
-        #         "login_time": login_time,
-        #         "ip_address": ip_address,
-        #     },
-        # )
+        EmailService.send_email(
+            topic=EmailTopic.LOGIN_ALERT,
+            subject="New sign-in to your account",
+            recipient=user.email,
+            user=user,
+            html_template="emails/auth/login.html",
+            text_template="emails/auth/login.txt",
+            context={
+                "first_name": user.first_name,
+                "login_time": timezone.localtime(login_time).strftime(
+                    "%Y-%m-%d %H:%M %Z"
+                ),
+                "ip_address": ip_address,
+            },
+        )

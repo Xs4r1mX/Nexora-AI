@@ -1,0 +1,10 @@
+{{ platform_name }}
+
+Hi {{ first_name }},
+
+Confirm your email address to activate your account.
+This link expires in {{ expiry_hours }} hours.
+
+{{ verification_url }}
+
+© {{ year }} {{ platform_name }}

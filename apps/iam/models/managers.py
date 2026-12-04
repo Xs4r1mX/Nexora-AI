@@ -16,11 +16,16 @@ class UserManager(BaseUserManager):
 
         username = generate_username(self.model, first_name, last_name)
 
+        display_name = extra_fields.pop("display_name", None)
+        if not display_name:
+            display_name = f"{first_name.strip()} {last_name.strip()}".strip()[:150]
+
         user = self.model(
             email=email,
             username=username,
             first_name=first_name,
             last_name=last_name,
+            display_name=display_name,
             **extra_fields
         )
 

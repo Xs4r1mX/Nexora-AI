@@ -10,7 +10,8 @@ from common.exceptions import (
     VerificationTokenExpiredException,
 )
 from apps.iam.models import EmailVerificationToken
-# from apps.notification.services import EmailService
+from common.constants import EmailTopic
+from apps.notifications.services import EmailService
 
 
 class VerificationService:
@@ -43,17 +44,19 @@ class VerificationService:
 
         verification_url = f"{settings.EMAIL_VERIFICATION_FRONTEND_URL}?token={verification_token.token}"
 
-        # EmailService.send_email(
-        #     subject="Verify your account",
-        #     recipient=user.email,
-        #     html_template=("emails/auth/verify_email.html"),
-        #     text_template=("emails/auth/verify_email.txt"),
-        #     context={
-        #         "first_name": user.first_name,
-        #         "verification_url": verification_url,
-        #         "expiry_hours": (settings.EMAIL_VERIFICATION_EXPIRY_HOURS),
-        #     },
-        # )
+        EmailService.send_email(
+            topic=EmailTopic.EMAIL_VERIFICATION,
+            subject="Verify your account",
+            recipient=user.email,
+            user=user,
+            html_template="emails/auth/verify_email.html",
+            text_template="emails/auth/verify_email.txt",
+            context={
+                "first_name": user.first_name,
+                "verification_url": verification_url,
+                "expiry_hours": settings.EMAIL_VERIFICATION_EXPIRY_HOURS,
+            },
+        )
 
     @classmethod
     def verify_email_token(cls, token):

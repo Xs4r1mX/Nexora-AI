@@ -14,7 +14,9 @@ from common.exceptions.iam import (
 )
 from apps.iam.models import PasswordResetToken, User
 from apps.iam.services.token_service import TokenService
-# from apps.notification.services import EmailService
+from common.constants import EmailTopic
+from common.exceptions import EmailDeliveryException
+from apps.notifications.services import EmailService
 
 
 class PasswordService:
@@ -45,6 +47,8 @@ class PasswordService:
         user.save(update_fields=["password"])
 
         TokenService.logout_all_devices(user)
+
+        PasswordService._notify_password_changed(user)
 
         return user
 
@@ -112,17 +116,19 @@ class PasswordService:
             f"{settings.PASSWORD_RESET_FRONTEND_URL}" f"?token={reset_token.token}"
         )
 
-        # EmailService.send_email(
-        #     subject="Reset your account password",
-        #     recipient=user.email,
-        #     html_template=("emails/auth/reset_password.html"),
-        #     text_template=("emails/auth/reset_password.txt"),
-        #     context={
-        #         "first_name": user.first_name,
-        #         "reset_url": reset_url,
-        #         "expiry_minutes": (settings.PASSWORD_RESET_TOKEN_EXPIRY_MINUTES),
-        #     },
-        # )
+        EmailService.send_email(
+            topic=EmailTopic.PASSWORD_RESET,
+            subject="Reset your account password",
+            recipient=user.email,
+            user=user,
+            html_template="emails/auth/reset_password.html",
+            text_template="emails/auth/reset_password.txt",
+            context={
+                "first_name": user.first_name,
+                "reset_url": reset_url,
+                "expiry_minutes": settings.PASSWORD_RESET_TOKEN_EXPIRY_MINUTES,
+            },
+        )
 
     @staticmethod
     def _validate_password_reset_token(
@@ -186,4 +192,40 @@ class PasswordService:
         # Logout from all devices
         TokenService.logout_all_devices(user)
 
+        PasswordService._notify_password_changed(user)
+
         return user
+
+    @staticmethod
+    def _notify_password_changed(user):
+        """
+        Tell the user their password changed.
+
+        The message is sent after the surrounding transaction commits.
+        Delivery failures are ignored so a mail outage cannot undo
+        a password that was already saved.
+        """
+
+        user_id = user.id
+
+        def _send():
+            account = User.objects.filter(pk=user_id).first()
+            if account is None:
+                return
+
+            try:
+                EmailService.send_email(
+                    topic=EmailTopic.PASSWORD_CHANGED,
+                    subject="Your password was changed",
+                    recipient=account.email,
+                    user=account,
+                    html_template="emails/auth/password_changed.html",
+                    text_template="emails/auth/password_changed.txt",
+                    context={
+                        "first_name": account.first_name,
+                    },
+                )
+            except EmailDeliveryException:
+                return
+
+        transaction.on_commit(_send)

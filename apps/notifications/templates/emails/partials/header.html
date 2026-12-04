@@ -1,0 +1,7 @@
+{% if logo_url %}
+<p style="margin:0 0 24px;">
+  <img src="{{ logo_url }}" alt="{{ platform_name }}" width="120" style="display:block;border:0;">
+</p>
+{% else %}
+<p style="margin:0 0 24px;font-size:18px;font-weight:700;color:#111827;">{{ platform_name }}</p>
+{% endif %}

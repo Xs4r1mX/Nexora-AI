@@ -1,0 +1,12 @@
+{{ platform_name }}
+
+Hi {{ first_name }},
+
+Your account was just signed in to.
+
+Time: {{ login_time }}
+IP address: {{ ip_address|default:"Unknown" }}
+
+If this was not you, reset your password from {{ frontend_url }}.
+
+© {{ year }} {{ platform_name }}
