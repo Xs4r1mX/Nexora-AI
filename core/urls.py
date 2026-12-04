@@ -22,4 +22,5 @@ from apps import iam
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/iam/auth/", include("apps.iam.urls")),
+    path("api/conversations/", include("apps.conversations.urls")),
 ]

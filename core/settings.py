@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'apps.iam',
     'apps.notifications',
+    'apps.conversations',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
