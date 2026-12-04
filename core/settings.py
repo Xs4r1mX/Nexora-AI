@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     'apps.iam',
     'apps.notifications',
     'apps.conversations',
+    'apps.ai',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -208,3 +209,11 @@ CORS_EXPOSE_HEADERS = [
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_DEFAULT_MODEL = os.getenv(
+    "OPENAI_DEFAULT_MODEL",
+    "gpt-4.1-mini",
+)
+OPENAI_TIMEOUT = int(os.getenv("OPENAI_TIMEOUT", "120"))
+OPENAI_MAX_RETRIES = int(os.getenv("OPENAI_MAX_RETRIES", "5"))

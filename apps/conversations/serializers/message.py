@@ -1,5 +1,6 @@
 
 from rest_framework import serializers
+from apps.conversations.models import Message
 
 
 class CreateMessageSerializer(serializers.Serializer):
@@ -16,3 +17,25 @@ class CreateMessageSerializer(serializers.Serializer):
             )
 
         return value
+
+class MessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Message
+        fields = [
+            "id",
+            "conversation",
+            "role",
+            "content",
+            "status",
+            "provider",
+            "model",
+            "failure_code",
+            "completed_at",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
