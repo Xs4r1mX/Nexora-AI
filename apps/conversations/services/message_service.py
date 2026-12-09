@@ -79,6 +79,8 @@ class MessageService:
     def complete_assistant_message(
         message: Message,
         content: str,
+        provider: str,
+        model: str,
     ) -> Message:
         """
         Mark assistant generation as successfully completed.
@@ -89,6 +91,8 @@ class MessageService:
         now = timezone.now()
 
         message.content = content
+        message.provider = provider
+        message.model = model
         message.status = Message.Status.COMPLETED
         message.completed_at = now
         message.save(

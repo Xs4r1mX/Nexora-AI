@@ -4,12 +4,14 @@ from typing import Type
 from common.exceptions import AIProviderConfigurationException
 from apps.ai.providers.base import BaseAIProvider
 from apps.ai.providers.openai import OpenAIProvider
+from apps.ai.providers.openrouter import OpenRouterProvider
 
 
 class AIProviderFactory:
 
     _providers: dict[str, Type[BaseAIProvider]] = {
         "openai": OpenAIProvider,
+        "openrouter": OpenRouterProvider,
     }
 
     @classmethod

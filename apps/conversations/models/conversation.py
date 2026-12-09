@@ -9,6 +9,7 @@ class Conversation(BaseModel):
 
     class Provider(models.TextChoices):
         OPENAI = "openai", "OpenAI"
+        OPENROUTER = "openrouter", "OpenRouter"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -24,7 +25,7 @@ class Conversation(BaseModel):
     provider = models.CharField(
         max_length=30,
         choices=Provider.choices,
-        default=Provider.OPENAI,
+        default=Provider.OPENROUTER,
     )
 
     model = models.CharField(
