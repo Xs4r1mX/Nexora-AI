@@ -2,21 +2,22 @@
 from django.urls import path
 
 from apps.conversations.views import (
-    ConversationListCreateView,
-    ConversationDetailView,
+    ConversationListView,
+    ConversationView,
     ConversationMessageListView,
+    ChatView,
 )
 
 
 urlpatterns = [
     path(
         "",
-        ConversationListCreateView.as_view(),
-        name="conversation-list-create",
+        ConversationListView.as_view(),
+        name="conversation-list",
     ),
     path(
         "<uuid:conversation_uuid>/",
-        ConversationDetailView.as_view(),
+        ConversationView.as_view(),
         name="conversation-detail",
     ),
     path(
@@ -24,4 +25,5 @@ urlpatterns = [
         ConversationMessageListView.as_view(),
         name="conversation-messages",
     ),
+    path("chat/", ChatView.as_view(), name="chat"),
 ]

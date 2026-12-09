@@ -19,7 +19,7 @@ from apps.conversations.services.conversation_service import (
 )
 
 
-class ConversationListCreateView(APIView):
+class ConversationListView(APIView):
 
     permission_classes = [IsAuthenticated]
 
@@ -35,24 +35,7 @@ class ConversationListCreateView(APIView):
 
         return Response(serializer.data)
 
-    def post(self, request):
-        serializer = ConversationCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        conversation = ConversationService.create_conversation(
-            user=request.user,
-            data=serializer.validated_data,
-        )
-
-        response = ConversationDetailSerializer(conversation)
-
-        return Response(
-            response.data,
-            status=status.HTTP_201_CREATED,
-        )
-
-
-class ConversationDetailView(APIView):
+class ConversationView(APIView):
 
     permission_classes = [IsAuthenticated]
 

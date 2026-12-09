@@ -5,6 +5,7 @@ from django.contrib.auth.base_user import AbstractBaseUser
 from django.db.models import QuerySet
 
 from apps.conversations.models import Conversation
+from apps.ai.services import AIConfigurationService
 
 
 class ConversationService:
@@ -18,9 +19,23 @@ class ConversationService:
         Create a conversation for the authenticated user.
         """
 
+        configuration = AIConfigurationService.resolve(
+            provider=data.get("provider"),
+            model=data.get("model"),
+            generation_settings=data.get("generation_settings"),
+        )
+
         return Conversation.objects.create(
             user=user,
-            **data,
+            title=data.get("title") or "New conversation",
+            provider=configuration.provider,
+            model=configuration.model,
+            system_prompt=data.get("system_prompt", ""),
+            generation_settings={
+                "temperature": configuration.temperature,
+                "max_output_tokens": configuration.max_output_tokens,
+                "top_p": configuration.top_p,
+            },
         )
 
     @staticmethod
