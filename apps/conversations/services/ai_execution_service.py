@@ -6,6 +6,7 @@ from apps.ai.services.ai_service import AIService
 from apps.conversations.models import Conversation, Message
 from apps.conversations.services.conversation_service import ConversationService
 from apps.conversations.services.message_service import MessageService
+from apps.conversations.services.context_builder import ContextBuilder
 
 
 class AIExecutionService:
@@ -48,7 +49,7 @@ class AIExecutionService:
         )
 
         try:
-            messages = AIExecutionService._build_context(conversation)
+            messages = ContextBuilder.build(conversation)
 
             request = AIRequest(
                 messages=messages,
@@ -90,33 +91,3 @@ class AIExecutionService:
                 pass
 
             raise
-
-    @staticmethod
-    def _build_context(conversation: Conversation) -> list[AIMessage]:
-        messages = []
-
-        if conversation.system_prompt:
-            messages.append(
-                AIMessage(
-                    role="system",
-                    content=conversation.system_prompt,
-                )
-            )
-
-        conversation_messages = (
-            Message.objects.filter(
-                conversation=conversation,
-                status=Message.Status.COMPLETED,
-            )
-            .order_by("created_at", "id")
-        )
-
-        for message in conversation_messages:
-            messages.append(
-                AIMessage(
-                    role=message.role,
-                    content=message.content,
-                )
-            )
-
-        return messages
