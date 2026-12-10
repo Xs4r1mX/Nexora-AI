@@ -1,12 +1,13 @@
 
 from django.utils import timezone
-
+from django.db import transaction
 from apps.ai.contracts import AIMessage, AIRequest
 from apps.ai.services.ai_service import AIService
 from apps.conversations.models import Conversation, Message
 from apps.conversations.services.conversation_service import ConversationService
 from apps.conversations.services.message_service import MessageService
 from apps.conversations.services.context_builder import ContextBuilder
+from apps.usage.services import UsageService
 
 
 class AIExecutionService:
@@ -66,21 +67,33 @@ class AIExecutionService:
                 provider=conversation.provider,
             )
 
-            MessageService.complete_assistant_message(
-                message=assistant_message,
-                content=response.content,
-                provider=response.provider,
-                model=response.model,
-                input_tokens=response.usage.input_tokens,
-                output_tokens=response.usage.output_tokens,
-                total_tokens=response.usage.total_tokens,
-            )
+            with transaction.atomic():
+                MessageService.complete_assistant_message(
+                    message=assistant_message,
+                    content=response.content,
+                    provider=response.provider,
+                    model=response.model,
+                    input_tokens=response.usage.input_tokens,
+                    output_tokens=response.usage.output_tokens,
+                    total_tokens=response.usage.total_tokens,
+                )
+
+                usage_record = UsageService.record_usage(
+                    user=user,
+                    conversation=conversation,
+                    message=assistant_message,
+                    operation="chat",
+                    provider=response.provider,
+                    model=response.model,
+                    usage=response.usage,
+                )
 
             return {
                 "conversation": conversation,
                 "user_message": user_message,
                 "assistant_message": assistant_message,
                 "usage": response.usage,
+                "usage_record": usage_record,
             }
 
         except Exception:
