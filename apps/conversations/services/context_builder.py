@@ -60,7 +60,7 @@ class ContextBuilder:
             )
 
             if used_tokens + message_tokens > available_tokens:
-                break
+                continue
 
             recent_messages.append(
                 AIMessage(
