@@ -81,6 +81,9 @@ class MessageService:
         content: str,
         provider: str,
         model: str,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
+        total_tokens: int = 0,
     ) -> Message:
         """
         Mark assistant generation as successfully completed.
@@ -93,6 +96,9 @@ class MessageService:
         message.content = content
         message.provider = provider
         message.model = model
+        message.input_tokens = input_tokens
+        message.output_tokens = output_tokens
+        message.total_tokens = total_tokens
         message.status = Message.Status.COMPLETED
         message.completed_at = now
         message.save(
@@ -100,6 +106,9 @@ class MessageService:
                 "content",
                 "status",
                 "completed_at",
+                "input_tokens",
+                "output_tokens",
+                "total_tokens",
                 "updated_at",
             ]
         )

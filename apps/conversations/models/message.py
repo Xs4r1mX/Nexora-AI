@@ -59,6 +59,18 @@ class Message(BaseModel):
         blank=True,
     )
 
+    input_tokens = models.PositiveIntegerField(
+        default=0
+    )
+
+    output_tokens = models.PositiveIntegerField(
+        default=0
+    )
+
+    total_tokens = models.PositiveIntegerField(
+        default=0
+    )
+
     class Meta:
         db_table = "conversations_message"
         ordering = ["created_at", "id"]

@@ -9,13 +9,12 @@ class ContextBuilder:
 
     MESSAGE_OVERHEAD_TOKENS = 4
 
-    @staticmethod
-    def build(conversation: Conversation) -> list[AIMessage]:
-        context_defaults = AIConfig.get_context_defaults()
+    @classmethod
+    def build(cls, conversation: Conversation) -> list[AIMessage]:
+        defaults = AIConfig.get_context_defaults()
 
         available_tokens = (
-            context_defaults.max_input_tokens
-            - context_defaults.reserved_tokens
+            defaults.max_input_tokens - defaults.reserved_tokens
         )
 
         if available_tokens <= 0:
@@ -26,14 +25,17 @@ class ContextBuilder:
         selected_messages = []
         used_tokens = 0
 
-        # Preserve the system prompt.
+        # Preserve system prompt.
         if conversation.system_prompt:
-            system_tokens = tokenizer.count_tokens(
-                conversation.system_prompt
-            ) + ContextBuilder.MESSAGE_OVERHEAD_TOKENS
+            system_tokens = cls._count_message_tokens(
+                tokenizer,
+                conversation.system_prompt,
+            )
 
             if system_tokens > available_tokens:
-                raise ValueError("System prompt exceeds the context token budget.")
+                raise ValueError(
+                    "System prompt exceeds the context token budget."
+                )
 
             selected_messages.append(
                 AIMessage(
@@ -43,35 +45,91 @@ class ContextBuilder:
             )
             used_tokens += system_tokens
 
-        conversation_messages = list(
+        messages = list(
             Message.objects.filter(
                 conversation=conversation,
                 status=Message.Status.COMPLETED,
-            ).order_by("-created_at", "-id")
+            ).order_by("created_at", "id")
         )
 
-        # Select recent messages first.
-        recent_messages = []
+        if not messages:
+            return selected_messages
 
-        for message in conversation_messages:
-            message_tokens = (
-                tokenizer.count_tokens(message.content)
-                + ContextBuilder.MESSAGE_OVERHEAD_TOKENS
+        turns = cls._group_messages_into_turns(messages)
+
+        if not turns or turns[-1][0].role != Message.Role.USER:
+            raise ValueError("Latest conversation turn is invalid.")
+
+        # Latest user message must always fit.
+        latest_turn = turns[-1]
+        latest_turn_tokens = sum(
+            cls._count_message_tokens(tokenizer, message.content)
+            for message in latest_turn
+        )
+
+        if used_tokens + latest_turn_tokens > available_tokens:
+            raise ValueError(
+                "Latest user message exceeds the available context budget."
             )
 
-            if used_tokens + message_tokens > available_tokens:
+        selected_turns = [latest_turn]
+        used_tokens += latest_turn_tokens
+
+        # Select previous complete turns, newest first.
+        for turn in reversed(turns[:-1]):
+            # Only complete user-assistant turns are included.
+            if (
+                len(turn) < 2
+                or turn[0].role != Message.Role.USER
+                or turn[-1].role != Message.Role.ASSISTANT
+            ):
                 continue
 
-            recent_messages.append(
-                AIMessage(
-                    role=message.role,
-                    content=message.content,
-                )
+            turn_tokens = sum(
+                cls._count_message_tokens(tokenizer, message.content)
+                for message in turn
             )
 
-            used_tokens += message_tokens
+            if used_tokens + turn_tokens > available_tokens:
+                break
+
+            selected_turns.append(turn)
+            used_tokens += turn_tokens
 
         # Restore chronological order.
-        selected_messages.extend(reversed(recent_messages))
+        for turn in reversed(selected_turns):
+            selected_messages.extend(
+                AIMessage(role=message.role, content=message.content)
+                for message in turn
+            )
 
         return selected_messages
+
+    @classmethod
+    def _count_message_tokens(cls, tokenizer, content: str) -> int:
+        return (
+            tokenizer.count_tokens(content)
+            + cls.MESSAGE_OVERHEAD_TOKENS
+        )
+
+    @staticmethod
+    def _group_messages_into_turns(
+        messages: list[Message],
+    ) -> list[list[Message]]:
+        turns = []
+        current_turn = []
+
+        for message in messages:
+            if message.role == Message.Role.USER:
+                if current_turn:
+                    turns.append(current_turn)
+
+                current_turn = [message]
+
+            elif message.role == Message.Role.ASSISTANT and current_turn:
+                current_turn.append(message)
+
+        if current_turn:
+            turns.append(current_turn)
+
+        return turns

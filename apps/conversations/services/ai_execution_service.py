@@ -71,6 +71,9 @@ class AIExecutionService:
                 content=response.content,
                 provider=response.provider,
                 model=response.model,
+                input_tokens=response.usage.input_tokens,
+                output_tokens=response.usage.output_tokens,
+                total_tokens=response.usage.total_tokens,
             )
 
             return {
