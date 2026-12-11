@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from apps.ai.config import AIConfig
 from common.exceptions import AIProviderConfigurationException
-from apps.ai.services import AIModelService
+from apps.ai.services.ai_model_service import AIModelService
 
 
 @dataclass(frozen=True, slots=True)
