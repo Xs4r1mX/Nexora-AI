@@ -23,4 +23,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/iam/auth/", include("apps.iam.urls")),
     path("api/conversations/", include("apps.conversations.urls")),
+    path("api/v1/usage/", include("apps.usage.urls")),
 ]

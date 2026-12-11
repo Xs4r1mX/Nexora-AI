@@ -47,6 +47,29 @@ class AIUsageRecord(BaseModel):
     output_tokens = models.PositiveIntegerField(default=0)
     total_tokens = models.PositiveIntegerField(default=0)
 
+    input_cost = models.DecimalField(
+        max_digits=16,
+        decimal_places=10,
+        default=0,
+    )
+
+    output_cost = models.DecimalField(
+        max_digits=16,
+        decimal_places=10,
+        default=0,
+    )
+
+    total_cost = models.DecimalField(
+        max_digits=16,
+        decimal_places=10,
+        default=0,
+    )
+
+    currency = models.CharField(
+        max_length=3,
+        default="USD",
+    )
+
     class Meta:
         db_table = "ai_usage_records"
         ordering = ["-created_at"]
