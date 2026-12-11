@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from apps.ai.config import AIConfig
 from common.exceptions import AIProviderConfigurationException
+from apps.ai.services import AIModelService
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,24 @@ class AIConfigurationService:
         )
 
         AIConfigurationService._validate(resolved)
+
+        model_config = AIModelService.get_model(
+            provider=resolved.provider,
+            model_id=resolved.model,
+        )
+
+        if not model_config:
+            raise AIProviderConfigurationException(
+                f"Model '{resolved.model}' is not available "
+                f"for provider '{resolved.provider}'."
+            )
+
+        if resolved.max_output_tokens > model_config.max_output_tokens:
+            raise AIProviderConfigurationException(
+                f"Requested max_output_tokens "
+                f"({resolved.max_output_tokens}) exceeds the model limit "
+                f"({model_config.max_output_tokens})."
+            )
 
         return resolved
 

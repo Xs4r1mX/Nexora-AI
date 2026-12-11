@@ -1,6 +1,8 @@
 
 from apps.ai.config import AIConfig
 from apps.ai.contracts import AIMessage
+from common.exceptions import AIProviderConfigurationException
+from apps.ai.services import AIModelService
 from apps.ai.tokenizers import TokenizerFactory
 from apps.conversations.models import Conversation, Message
 
@@ -11,11 +13,23 @@ class ContextBuilder:
 
     @classmethod
     def build(cls, conversation: Conversation) -> list[AIMessage]:
+        model_config = AIModelService.get_model(
+            provider=conversation.provider,
+            model_id=conversation.model,
+        )
+
+        if not model_config:
+            raise AIProviderConfigurationException(
+                f"Model '{conversation.model}' is not available "
+                f"for provider '{conversation.provider}'."
+            )
+
         defaults = AIConfig.get_context_defaults()
 
-        available_tokens = (
-            defaults.max_input_tokens - defaults.reserved_tokens
-        )
+        available_tokens = min(
+            model_config.context_window,
+            defaults.max_input_tokens,
+        ) - defaults.reserved_tokens
 
         if available_tokens <= 0:
             raise ValueError("Invalid AI context token budget.")
@@ -62,6 +76,7 @@ class ContextBuilder:
 
         # Latest user message must always fit.
         latest_turn = turns[-1]
+
         latest_turn_tokens = sum(
             cls._count_message_tokens(tokenizer, message.content)
             for message in latest_turn
@@ -77,6 +92,7 @@ class ContextBuilder:
 
         # Select previous complete turns, newest first.
         for turn in reversed(turns[:-1]):
+
             # Only complete user-assistant turns are included.
             if (
                 len(turn) < 2
@@ -99,7 +115,10 @@ class ContextBuilder:
         # Restore chronological order.
         for turn in reversed(selected_turns):
             selected_messages.extend(
-                AIMessage(role=message.role, content=message.content)
+                AIMessage(
+                    role=message.role,
+                    content=message.content,
+                )
                 for message in turn
             )
 
