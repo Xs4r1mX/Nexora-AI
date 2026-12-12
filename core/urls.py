@@ -25,4 +25,8 @@ urlpatterns = [
     path("api/conversations/", include("apps.conversations.urls")),
     path("api/usage/", include("apps.usage.urls")),
     path("api/ai/", include("apps.ai.urls")),
+    path(
+        "api/documents/",
+        include("apps.documents.urls"),
+    ),
 ]

@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'apps.conversations',
     'apps.ai',
     'apps.usage',
+    'apps.documents',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -242,3 +243,25 @@ AI_CONTEXT_RESERVED_TOKENS = int(
     os.getenv("AI_CONTEXT_RESERVED_TOKENS", "2000")
 )
 
+B2_KEY_ID = os.getenv("B2_KEY_ID")
+B2_APPLICATION_KEY = os.getenv("B2_APPLICATION_KEY")
+B2_BUCKET_NAME = os.getenv("B2_BUCKET_NAME")
+B2_REGION = os.getenv("B2_REGION")
+B2_ENDPOINT_URL = os.getenv("B2_ENDPOINT_URL")
+
+
+DOCUMENT_MAX_FILE_SIZE_MB = int(
+    os.getenv("DOCUMENT_MAX_FILE_SIZE_MB", 20)
+)
+
+DOCUMENT_ALLOWED_EXTENSIONS = [
+    extension.strip().lower()
+    for extension in os.getenv(
+        "DOCUMENT_ALLOWED_EXTENSIONS",
+        "pdf,docx,txt",
+    ).split(",")
+]
+
+B2_UPLOAD_URL_EXPIRY = int(
+    os.getenv("B2_UPLOAD_URL_EXPIRY", 600)
+)

@@ -1,0 +1,69 @@
+
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework import status
+
+from apps.documents.serializers import (
+    DocumentUploadRequestSerializer,
+)
+from apps.documents.services import DocumentService
+
+
+class DocumentUploadRequestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = DocumentUploadRequestSerializer(
+            data=request.data
+        )
+        serializer.is_valid(raise_exception=True)
+
+        result = DocumentService.create_upload_request(
+            user=request.user,
+            **serializer.validated_data,
+        )
+
+        document = result["document"]
+
+        return Response(
+            {
+                "document": {
+                    "uuid": str(document.uuid),
+                    "title": document.title,
+                    "original_filename": document.original_filename,
+                    "file_type": document.file_type,
+                    "file_size": document.file_size,
+                    "mime_type": document.mime_type,
+                    "status": document.status,
+                },
+                "upload": {
+                    "url": result["upload_url"],
+                    "method": result["method"],
+                    "headers": result["headers"],
+                    "expires_in": result["expires_in"],
+                },
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class DocumentUploadConfirmationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, document_uuid):
+        document = DocumentService.confirm_upload(
+            user=request.user,
+            document_uuid=str(document_uuid),
+        )
+
+        return Response(
+            {
+                "uuid": str(document.uuid),
+                "title": document.title,
+                "status": document.status,
+                "file_size": document.file_size,
+                "mime_type": document.mime_type,
+            },
+            status=status.HTTP_200_OK,
+        )
