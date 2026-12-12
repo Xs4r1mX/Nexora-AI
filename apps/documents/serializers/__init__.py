@@ -1,1 +1,1 @@
-from .document import DocumentUploadRequestSerializer
+from .document import *

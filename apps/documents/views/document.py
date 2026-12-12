@@ -6,6 +6,7 @@ from rest_framework import status
 
 from apps.documents.serializers import (
     DocumentUploadRequestSerializer,
+    DocumentResponseSerializer,
 )
 from apps.documents.services import DocumentService
 
@@ -67,3 +68,71 @@ class DocumentUploadConfirmationView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class DocumentListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        documents = DocumentService.get_user_documents(
+            user=request.user,
+        )
+
+        serializer = DocumentResponseSerializer(
+            documents,
+            many=True,
+        )
+
+        return Response({
+            "results": serializer.data,
+        })
+
+
+class DocumentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, document_uuid):
+        document = DocumentService.get_user_document(
+            user=request.user,
+            document_uuid=str(document_uuid),
+        )
+
+        serializer = DocumentResponseSerializer(document)
+
+        return Response(serializer.data)
+
+    def delete(self, request, document_uuid):
+        document = DocumentService.get_user_document(
+            user=request.user,
+            document_uuid=str(document_uuid),
+        )
+
+        DocumentService.delete_document(
+            document=document,
+        )
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT,
+        )
+
+
+
+class DocumentDownloadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, document_uuid):
+        document = DocumentService.get_user_document(
+            user=request.user,
+            document_uuid=str(document_uuid),
+        )
+
+        result = DocumentService.generate_download_url(
+            document=document,
+        )
+
+        return Response({
+            "download_url": result["download_url"],
+            "expires_in": result["expires_in"],
+        })
+
+

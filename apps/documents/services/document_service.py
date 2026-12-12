@@ -23,6 +23,43 @@ logger = logging.getLogger(__name__)
 class DocumentService:
 
     @staticmethod
+    def get_user_documents(*, user):
+        return Document.objects.filter(
+            user=user,
+        ).order_by("-created_at")
+
+    @staticmethod
+    def get_user_document(*, user, document_uuid: str) -> Document:
+        document = Document.objects.filter(
+            user=user,
+            uuid=document_uuid,
+        ).first()
+
+        if not document:
+            raise DocumentValidationException(
+                "Document not found."
+            )
+
+        return document
+
+    @staticmethod
+    def delete_document(*, document: Document) -> None:
+        client = get_b2_client()
+
+        try:
+            client.delete_object(
+                Bucket=settings.B2_BUCKET_NAME,
+                Key=document.storage_key,
+            )
+
+        except (BotoCoreError, ClientError) as exc:
+            raise DocumentStorageException(
+                "Unable to delete document from storage."
+            ) from exc
+
+        document.delete()
+
+    @staticmethod
     def create_upload_request(
         *,
         user,
@@ -225,3 +262,46 @@ class DocumentService:
             )
 
         return document
+
+
+    @staticmethod
+    def generate_download_url(*, document: Document) -> dict:
+        if document.status not in (
+            Document.Status.UPLOADED,
+            Document.Status.READY,
+        ):
+            raise DocumentValidationException(
+                "Document is not available for download."
+            )
+
+        client = get_b2_client()
+
+        try:
+            download_url = client.generate_presigned_url(
+                ClientMethod="get_object",
+                Params={
+                    "Bucket": settings.B2_BUCKET_NAME,
+                    "Key": document.storage_key,
+                    "ResponseContentDisposition": (
+                        f'attachment; filename="{document.original_filename}"'
+                    ),
+                    "ResponseContentType": document.mime_type,
+                },
+                ExpiresIn=settings.B2_DOWNLOAD_URL_EXPIRY,
+                HttpMethod="GET",
+            )
+
+        except (BotoCoreError, ClientError) as exc:
+            logger.exception(
+                "Failed to generate document download URL."
+            )
+
+            raise DocumentStorageException(
+                "Unable to generate document download URL."
+            ) from exc
+
+        return {
+            "download_url": download_url,
+            "expires_in": settings.B2_DOWNLOAD_URL_EXPIRY,
+        }
+

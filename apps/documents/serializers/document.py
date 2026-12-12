@@ -20,3 +20,17 @@ class DocumentUploadRequestSerializer(serializers.Serializer):
     mime_type = serializers.CharField(
         max_length=100,
     )
+
+
+class DocumentResponseSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    title = serializers.CharField()
+    original_filename = serializers.CharField()
+    file_type = serializers.CharField()
+    mime_type = serializers.CharField()
+    file_size = serializers.IntegerField()
+    status = serializers.CharField()
+    page_count = serializers.IntegerField()
+    total_chunks = serializers.IntegerField()
+    created_at = serializers.DateTimeField()
+    updated_at = serializers.DateTimeField()

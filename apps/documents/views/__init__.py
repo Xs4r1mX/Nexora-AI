@@ -1,4 +1,1 @@
-from .document import (
-    DocumentUploadRequestView,
-    DocumentUploadConfirmationView,
-)
+from .document import *
