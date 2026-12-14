@@ -7,8 +7,9 @@ from rest_framework import status
 from apps.documents.serializers import (
     DocumentUploadRequestSerializer,
     DocumentResponseSerializer,
+    DocumentProcessingResponseSerializer
 )
-from apps.documents.services import DocumentService
+from apps.documents.services import DocumentService, DocumentProcessingService
 
 
 class DocumentUploadRequestView(APIView):
@@ -136,3 +137,28 @@ class DocumentDownloadView(APIView):
         })
 
 
+class DocumentProcessingView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, document_uuid):
+        document = DocumentService.get_user_document(
+            user=request.user,
+            document_uuid=document_uuid,
+        )
+
+        processed_document = DocumentProcessingService.process_document(
+            document=document,
+        )
+
+        response_data = {
+            "uuid": processed_document.uuid,
+            "status": processed_document.status,
+            "page_count": processed_document.page_count,
+            "processed_at": processed_document.processed_at,
+        }
+
+        serializer = DocumentProcessingResponseSerializer(
+            instance=response_data
+        )
+
+        return Response(serializer.data)

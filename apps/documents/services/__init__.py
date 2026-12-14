@@ -1,2 +1,6 @@
 from .b2_client import get_b2_client
 from .document_service import DocumentService
+from .extraction_service import DocumentExtractionService
+from .document_processing_service import DocumentProcessingService
+from .text_cleaning_service import TextCleanerService
+from .text_chunking_service import TextChunker

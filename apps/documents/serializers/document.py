@@ -34,3 +34,10 @@ class DocumentResponseSerializer(serializers.Serializer):
     total_chunks = serializers.IntegerField()
     created_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField()
+
+class DocumentProcessingResponseSerializer(serializers.Serializer):
+    uuid = serializers.UUIDField()
+    status = serializers.CharField()
+    page_count = serializers.IntegerField()
+    processed_at = serializers.DateTimeField()
+

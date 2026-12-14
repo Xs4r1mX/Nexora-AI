@@ -36,7 +36,7 @@ class DocumentService:
         ).first()
 
         if not document:
-            raise DocumentValidationException(
+            raise DocumentNotFoundException(
                 "Document not found."
             )
 
@@ -304,4 +304,36 @@ class DocumentService:
             "download_url": download_url,
             "expires_in": settings.B2_DOWNLOAD_URL_EXPIRY,
         }
+
+
+    @staticmethod
+    def get_document_content(*, document) -> bytes:
+        if document.status not in [
+            document.Status.UPLOADED,
+            document.Status.PROCESSING,
+        ]:
+            raise DocumentValidationException(
+                "Document is not available for processing."
+            )
+
+        client = get_b2_client()
+
+        try:
+            response = client.get_object(
+                Bucket=settings.B2_BUCKET_NAME,
+                Key=document.storage_key,
+            )
+
+            body = response["Body"]
+
+            try:
+                return body.read()
+            finally:
+                body.close()
+
+        except (BotoCoreError, ClientError) as exc:
+            raise DocumentStorageException(
+                "Unable to retrieve document from storage."
+            ) from exc
+
 

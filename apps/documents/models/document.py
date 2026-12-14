@@ -46,6 +46,8 @@ class Document(BaseModel):
         default="",
     )
 
+    extracted_text = models.TextField(blank=True, default="")  
+
     page_count = models.PositiveIntegerField(default=0)
 
     total_chunks = models.PositiveIntegerField(default=0)

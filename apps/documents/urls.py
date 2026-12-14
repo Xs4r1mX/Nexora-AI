@@ -5,7 +5,7 @@ from apps.documents.views import (
     DocumentUploadRequestView,
     DocumentUploadConfirmationView,
 )
-from apps.documents.views.document import DocumentDownloadView, DocumentListView, DocumentView
+from apps.documents.views.document import DocumentDownloadView, DocumentListView, DocumentProcessingView, DocumentView
 
 
 urlpatterns = [
@@ -29,5 +29,10 @@ urlpatterns = [
         "<uuid:document_uuid>/download/",
         DocumentDownloadView.as_view(),
         name="document-download",
+    ),
+    path(
+        "<uuid:document_uuid>/process/",
+        DocumentProcessingView.as_view(),
+        name="document-process",
     ),
 ]
