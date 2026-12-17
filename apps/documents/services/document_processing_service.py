@@ -9,18 +9,19 @@ from apps.documents.services import (
     DocumentExtractionService,
 )
 from apps.documents.services.text_cleaning_service import TextCleanerService
+from apps.documents.services.document_chunking_service import DocumentChunkService
+from apps.documents.services.text_chunking_service import TextChunker
 
 
 class DocumentProcessingService:
 
     @classmethod
     def process_document(cls, *, document: Document) -> Document:
-
         cls._mark_as_processing(document)
 
         try:
             file_content = DocumentService.get_document_content(
-                document=document
+                document=document,
             )
 
             extraction_result = DocumentExtractionService.extract_text(
@@ -28,11 +29,33 @@ class DocumentProcessingService:
                 file_type=document.file_type,
             )
 
-            extraction_result["text"] = TextCleanerService.clean(extraction_result["text"])
+            cleaned_text = TextCleanerService.clean(
+                extraction_result["text"],
+            )
+
+            if not cleaned_text:
+                raise DocumentValidationException(
+                    "No extractable text found in the document."
+                )
+
+            chunker = TextChunker()
+
+            chunks = chunker.chunk(cleaned_text)
+
+            if not chunks:
+                raise DocumentValidationException(
+                    "Document did not produce any chunks."
+                )
+
+            DocumentChunkService.replace_document_chunks(
+                document=document,
+                chunks=chunks,
+            )
 
             return cls._mark_as_ready(
                 document=document,
-                extraction_result=extraction_result,
+                extracted_text=cleaned_text,
+                page_count=extraction_result["page_count"],
             )
 
         except Exception as exc:
@@ -45,50 +68,55 @@ class DocumentProcessingService:
     @staticmethod
     def _mark_as_processing(document: Document) -> None:
         with transaction.atomic():
-            document = Document.objects.select_for_update().get(
-                id=document.id
+            locked_document = Document.objects.select_for_update().get(
+                id=document.id,
             )
 
-            if document.status != Document.Status.UPLOADED:
+            if locked_document.status != Document.Status.UPLOADED:
                 raise DocumentValidationException(
                     "Only uploaded documents can be processed."
                 )
 
-            document.status = Document.Status.PROCESSING
-            document.save(update_fields=["status", "updated_at"])
+            locked_document.status = Document.Status.PROCESSING
+
+            locked_document.save(
+                update_fields=["status", "updated_at"],
+            )
 
     @staticmethod
     def _mark_as_ready(
         *,
         document: Document,
-        extraction_result: dict,
+        extracted_text: str,
+        page_count: int,
     ) -> Document:
 
         with transaction.atomic():
-            document = Document.objects.select_for_update().get(
-                id=document.id
+            locked_document = Document.objects.select_for_update().get(
+                id=document.id,
             )
 
-            document.extracted_text = extraction_result["text"]
-            document.page_count = extraction_result["page_count"]
-            document.status = Document.Status.READY
-            document.processed_at = timezone.now()
+            locked_document.extracted_text = extracted_text
+            locked_document.page_count = page_count
+            locked_document.status = Document.Status.READY
+            locked_document.processed_at = timezone.now()
+            locked_document.failure_reason = ""
 
-            document.save(
+            locked_document.save(
                 update_fields=[
                     "extracted_text",
                     "page_count",
                     "status",
                     "processed_at",
+                    "failure_reason",
                     "updated_at",
-                ]
+                ],
             )
 
-            return document
+            return locked_document
 
     @staticmethod
     def _mark_as_failed(
-        *,
         document: Document,
         reason: str,
     ) -> None:

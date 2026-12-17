@@ -4,3 +4,4 @@ from .extraction_service import DocumentExtractionService
 from .document_processing_service import DocumentProcessingService
 from .text_cleaning_service import TextCleanerService
 from .text_chunking_service import TextChunker
+from .document_chunking_service import DocumentChunkService

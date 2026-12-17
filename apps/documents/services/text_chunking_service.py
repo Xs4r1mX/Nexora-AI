@@ -4,8 +4,8 @@ import os
 
 class TextChunker:
 
-    DEFAULT_CHUNK_SIZE = os.getenv("DEFAULT_CHUNK_SIZE", 1000)
-    DEFAULT_CHUNK_OVERLAP = os.getenv("DEFAULT_CHUNK_OVERLAP", 100)
+    DEFAULT_CHUNK_SIZE = int(os.getenv("DEFAULT_CHUNK_SIZE", 1000))
+    DEFAULT_CHUNK_OVERLAP = int(os.getenv("DEFAULT_CHUNK_OVERLAP", 100))
 
     def __init__(
         self,

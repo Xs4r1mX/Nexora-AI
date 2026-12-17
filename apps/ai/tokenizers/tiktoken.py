@@ -6,16 +6,14 @@ from apps.ai.tokenizers.base import BaseTokenizer
 
 class TikTokenTokenizer(BaseTokenizer):
 
-    def count_tokens(self, text: str, model: str | None = None) -> int:
-        if not text:
-            return 0
+    def __init__(self, encoding_name="cl100k_base"):
+        self.encoding = tiktoken.get_encoding(encoding_name)
 
-        try:
-            encoding = tiktoken.encoding_for_model(model) if model else (
-                tiktoken.get_encoding("cl100k_base")
-            )
-        except KeyError:
-            # Fallback for models unknown to tiktoken.
-            encoding = tiktoken.get_encoding("cl100k_base")
+    def count_tokens(self, text: str) -> int:
+        return len(self.encode(text))
 
-        return len(encoding.encode(text))
+    def encode(self, text: str) -> list[int]:
+        return self.encoding.encode(text)
+
+    def decode(self, tokens: list[int]) -> str:
+        return self.encoding.decode(tokens)
