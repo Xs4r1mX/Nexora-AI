@@ -37,4 +37,4 @@ class EmbeddingService:
 
         embedding_provider = EmbeddingProviderFactory.get_provider(provider)
 
-        return embedding_provider.embed_many(requests)
+        return embedding_provider.embed(requests)

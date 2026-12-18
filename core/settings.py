@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'apps.ai',
     'apps.usage',
     'apps.documents',
-    'apps.embedding',
+    'apps.embeddings',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -274,4 +274,12 @@ B2_DOWNLOAD_URL_EXPIRY = int(
 
 DEFAULT_EMBEDDING_PROVIDER = os.getenv(
     "DEFAULT_EMBEDDING_PROVIDER", "gemini",
+)
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_EMBEDDING_MODEL = os.getenv(
+    "GEMINI_EMBEDDING_MODEL", "gemini-embedding-2",
+)
+GEMINI_EMBEDDING_DIMENSIONS = int(
+    os.getenv("GEMINI_EMBEDDING_DIMENSIONS", 768)
 )
