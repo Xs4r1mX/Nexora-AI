@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'apps.ai',
     'apps.usage',
     'apps.documents',
+    'apps.embedding',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -268,4 +269,9 @@ B2_UPLOAD_URL_EXPIRY = int(
 
 B2_DOWNLOAD_URL_EXPIRY = int(
     os.getenv("B2_DOWNLOAD_URL_EXPIRY", 600)
+)
+
+
+DEFAULT_EMBEDDING_PROVIDER = os.getenv(
+    "DEFAULT_EMBEDDING_PROVIDER", "gemini",
 )
