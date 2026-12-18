@@ -11,6 +11,7 @@ from apps.documents.services import (
 from apps.documents.services.text_cleaning_service import TextCleanerService
 from apps.documents.services.document_chunking_service import DocumentChunkService
 from apps.documents.services.text_chunking_service import TextChunker
+from apps.documents.services.document_indexing_service import DocumentIndexingService
 
 
 class DocumentProcessingService:
@@ -51,6 +52,8 @@ class DocumentProcessingService:
                 document=document,
                 chunks=chunks,
             )
+
+            DocumentIndexingService.index_document(document)
 
             return cls._mark_as_ready(
                 document=document,

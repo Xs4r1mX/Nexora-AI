@@ -57,9 +57,19 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
             )
 
         try:
+            contents = [
+                types.Content(
+                    role="user",
+                    parts=[
+                        types.Part.from_text(text=request.text)
+                    ],
+                )
+                for request in requests
+            ]
+
             response = self.client.models.embed_content(
                 model=settings.GEMINI_EMBEDDING_MODEL,
-                contents=[request.text for request in requests],
+                contents=contents,
                 config=types.EmbedContentConfig(
                     task_type=requests[0].task_type,
                     output_dimensionality=settings.GEMINI_EMBEDDING_DIMENSIONS,

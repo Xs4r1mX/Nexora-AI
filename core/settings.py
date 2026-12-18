@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'apps.usage',
     'apps.documents',
     'apps.embeddings',
+    'apps.vectorstore',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -282,4 +283,24 @@ GEMINI_EMBEDDING_MODEL = os.getenv(
 )
 GEMINI_EMBEDDING_DIMENSIONS = int(
     os.getenv("GEMINI_EMBEDDING_DIMENSIONS", 768)
+)
+
+CHROMA_PERSIST_DIRECTORY = os.getenv(
+    "CHROMA_PERSIST_DIRECTORY","./storage/chroma",
+)
+
+CHROMA_COLLECTION_NAME = os.getenv(
+    "CHROMA_COLLECTION_NAME", "nexora_document_chunks",
+)
+
+CHROMA_DISTANCE_METRIC = os.getenv(
+    "CHROMA_DISTANCE_METRIC", "cosine",
+)
+
+DEFAULT_VECTOR_STORE = os.getenv(
+    "DEFAULT_VECTOR_STORE", "chroma",
+)
+
+DOCUMENT_EMBEDDING_BATCH_SIZE=int(
+    os.getenv("DOCUMENT_EMBEDDING_BATCH_SIZE", 100)
 )
