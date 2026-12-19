@@ -30,8 +30,10 @@ class DocumentResponseSerializer(serializers.Serializer):
     mime_type = serializers.CharField()
     file_size = serializers.IntegerField()
     status = serializers.CharField()
+    failure_reason = serializers.CharField(read_only=True)
     page_count = serializers.IntegerField()
     total_chunks = serializers.IntegerField()
+    processed_at = serializers.DateTimeField(read_only=True, allow_null=True)
     created_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField()
 
